@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moamen Shammoot | Medical & Research Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        /* Custom Font Import */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+
+        /* Minimalist Palette: Pure Black/White/Gray */
+        .bg-primary-dark { background-color: #000000; }
+        .text-primary-dark { color: #000000; }
+        .bg-light-gray { background-color: #F8FAFC; } 
+        .text-subtle { color: #6B7280; } /* Gray 500 */
+        .border-subtle { border-color: #E5E7EB; } /* Gray 200 */
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: white; 
+            color: #000000; /* Default text is black */
+        }
+
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Minimalist Card Styling: No heavy shadows, simple border */
+        .info-card {
+            background: white;
+            border-radius: 0; /* Sharp edges */
+            border: 1px solid #E5E7EB; /* Subtle light gray border */
+            box-shadow: none; /* No shadow */
+        }
+        .info-card:hover {
+            /* Minimal interaction feedback */
+            transform: none;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Minimalist Button Styling */
+        .llm-button {
+            border: 1px solid #000;
+            background-color: #000;
+            color: white;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.15s ease-in-out;
+        }
+        .llm-button:hover {
+            background-color: #374151;
+            border-color: #374151;
+        }
+        .llm-button:disabled {
+            background-color: #D1D5DB;
+            border-color: #D1D5DB;
+            color: #6B7280;
+            cursor: not-allowed;
+        }
+
+        /* Simple Modal Overlay */
+        #loadingModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #000;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased bg-light-gray">
+
+    <!-- Loading Modal -->
+    <div id="loadingModal">
+        <div class="p-8 bg-white border border-subtle text-center">
+            <div class="spinner mx-auto mb-4"></div>
+            <p id="loadingMessage" class="text-lg text-primary-dark">Processing with Gemini...</p>
+        </div>
+    </div>
+
+    <!-- Header / Hero Section (Clean White Background, Black Text) -->
+    <header class="bg-white text-primary-dark pt-12 pb-20 px-4 sm:px-6 lg:px-8 border-b border-subtle">
+        <div class="max-w-7xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-light tracking-tight mb-2">MOAMEN SHAMMOOT</h1>
+            <p class="text-lg md:text-xl font-normal text-subtle mb-8">M.D. Candidate / Medical Researcher / AI Innovator / Project Manager</p>
+            
+            <!-- Badges: Use thin separators and clean text -->
+            <div class="flex flex-wrap justify-center gap-4 mt-8 text-sm">
+                <span class="text-subtle">🗺️ Damascus, Syria</span>
+                <span class="text-subtle">|</span>
+                <span class="text-subtle">📍 Istanbul, Türkiye</span>
+                <span class="text-subtle">|</span>
+                <span class="text-subtle">🎂 25 Years Old</span>
+                <span class="text-subtle">|</span>
+                <span class="text-subtle">🎓 Class of 2026</span>
+                <span class="text-subtle">|</span>
+                <span class="text-subtle">🔬 PubMed Author</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- INTRO CARD & GEMINI SUMMARY FEATURE -->
+        <div class="info-card p-8 mb-8 text-center bg-white">
+            <h2 class="text-2xl font-normal text-primary-dark mb-4 border-b border-subtle pb-2 inline-block">Professional Profile</h2>
+            
+            <!-- Original Summary -->
+            <p id="professionalProfileText" class="text-subtle leading-relaxed max-w-4xl mx-auto pt-4">
+                Highly driven final-year medical student at Istanbul University, bridging the gap between clinical medicine, research, and technical project leadership. My experience ranges from published epidemiological studies and competitive Medical AI projects to designing high-quality educational structures, demonstrating versatility in complex, multidisciplinary environments.
+            </p>
+
+            <!-- Gemini Summary Feature -->
+            <div class="mt-6 border-t border-subtle pt-6 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row gap-2 justify-center items-stretch sm:items-center mb-4">
+                    <input type="text" id="summaryPrompt" class="border border-subtle p-2 text-sm w-full sm:w-1/2 focus:outline-none focus:border-black" placeholder="E.g., Residency Program Director, AI Startup Founder" value="Medical Researcher">
+                    <button id="generateSummaryBtn" class="llm-button flex-shrink-0" onclick="generateSummary()">
+                        ✨ Generate Tailored Summary
+                    </button>
+                </div>
+                <!-- Result Area -->
+                <div id="summaryResult" class="text-left mt-4 p-4 border border-gray-200 bg-gray-50 hidden">
+                    <p class="text-xs uppercase font-medium text-subtle mb-2">Generated Summary for: <span id="summaryTarget" class="font-bold text-primary-dark"></span></p>
+                    <p id="summaryText" class="text-sm text-primary-dark"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS SECTION -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+            
+            <!-- SECTION: LANGUAGES (Bar Chart) -->
+            <div class="info-card p-6 flex flex-col">
+                <div class="mb-4 border-b border-subtle pb-2">
+                    <h3 class="text-xl font-normal text-primary-dark">Multilingual Proficiency</h3>
+                    <p class="text-sm text-subtle mt-1">
+                        Communication is the cornerstone of clinical practice, enabling seamless cross-cultural patient care and data collection.
+                    </p>
+                </div>
+                <div class="flex-grow flex items-center justify-center">
+                    <div class="chart-container">
+                        <canvas id="languageChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: SKILLS RADAR (Radar Chart) -->
+            <div class="info-card p-6 flex flex-col">
+                <div class="mb-4 border-b border-subtle pb-2">
+                    <h3 class="text-xl font-normal text-primary-dark">Competency Matrix</h3>
+                    <p class="text-sm text-subtle mt-1">
+                        A holistic view of my professional skillset, balancing core clinical, research, and organizational leadership skills.
+                    </p>
+                </div>
+                <div class="flex-grow flex items-center justify-center">
+                    <div class="chart-container">
+                        <canvas id="skillsRadar"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: EDUCATIONAL DESIGN & MANAGEMENT -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <!-- Left: Role Summary (Subtly different background) -->
+            <div class="md:col-span-1 info-card p-6 bg-gray-50 border-l-4 border-primary-dark">
+                <h3 class="text-xl font-normal mb-4 text-primary-dark">Project & Education Design</h3>
+                <h4 class="text-lg font-medium mb-2">Bulbul Kids Academy (2024–Present)</h4>
+                <p class="text-sm text-subtle mb-4">
+                    Key role in designing and delivering high-quality Arabic language programs for children abroad, focusing on structural excellence, teacher support, and measurable learning paths to maintain language and Islamic identity.
+                </p>
+                <a href="https://www.instagram.com/bulbulkidsacademy/" target="_blank" class="text-xs text-blue-600 hover:text-blue-800 transition flex items-center mb-4">
+                    <span class="mr-1">🔗</span> View Academy on Instagram
+                </a>
+                <div class="mb-4">
+                    <strong class="block text-xs uppercase tracking-wider text-subtle">Main Programs</strong>
+                    <ul class="text-sm list-disc list-inside mt-1 pl-2">
+                        <li>Arabic Alphabet Program (8 sessions/month)</li>
+                        <li>Quran Recitation & Tajweed Program (12 sessions/month)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right: Detailed Responsibilities -->
+            <div class="md:col-span-2 info-card p-6">
+                <div class="mb-4">
+                    <h3 class="text-xl font-normal text-primary-dark">Program Management & Curriculum</h3>
+                    <p class="text-sm text-subtle">
+                        Detailed contributions to the academic structure and operational consistency of the academy.
+                    </p>
+                </div>
+                <ul class="space-y-3 text-primary-dark">
+                    <li class="flex items-start">
+                        <span class="text-primary-dark mr-2 mt-1">→</span>
+                        <p class="flex-1">Developed teaching materials and interactive speaking activities, ensuring high engagement in online group sessions.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-primary-dark mr-2 mt-1">→</span>
+                        <p class="flex-1">Created monthly parent reports with progress indicators and clear learning outcomes for transparency and feedback.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-primary-dark mr-2 mt-1">→</span>
+                        <p class="flex-1">Supported teachers with consistent lesson planning, student evaluation, and curriculum alignment.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-primary-dark mr-2 mt-1">→</span>
+                        <p class="flex-1">Ensured a fun, engaging learning atmosphere for students through group-based online sessions.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-primary-dark mr-2 mt-1">→</span>
+                        <p class="flex-1">Participated in improving enrollment strategies by analyzing sign-up rate changes and key retention metrics (Data Analysis).</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+
+        <!-- SECTION: TIMELINE -->
+        <div class="info-card p-8 mb-12">
+            <h3 class="text-2xl font-normal text-primary-dark mb-6 text-center border-b border-subtle pb-2 inline-block">Academic & Career Trajectory</h3>
+            <p class="text-center text-subtle mb-8 max-w-2xl mx-auto">
+                A timeline of consistent academic progression, showcasing professional leadership, research, and technological achievements.
+            </p>
+            
+            <div class="relative">
+                <!-- Vertical Line (Very Subtle Gray) -->
+                <div class="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-gray-200 transform md:-translate-x-1/2"></div>
+
+                <!-- Item 1: 2019 (Left) -->
+                <div class="relative z-10 mb-8 md:flex md:justify-between items-center w-full">
+                    <div class="md:w-5/12 order-1 md:text-right px-4 mb-2 md:mb-0">
+                        <h4 class="font-medium text-lg text-primary-dark">Began Medical Studies</h4>
+                        <p class="text-sm text-subtle">Istanbul University, Faculty of Medicine</p>
+                    </div>
+                    <div class="flex items-center order-1 md:w-2/12 justify-start md:justify-center px-4 md:px-0">
+                        <div class="w-6 h-6 bg-black text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white"></div>
+                    </div>
+                    <div class="md:w-5/12 order-1 px-4"></div>
+                </div>
+
+                <!-- Item 2: 2022 (Right) -->
+                <div class="relative z-10 mb-8 md:flex md:justify-between items-center w-full">
+                    <div class="md:w-5/12 order-1 px-4"></div>
+                    <div class="flex items-center order-1 md:w-2/12 justify-start md:justify-center px-4 md:px-0">
+                        <div class="w-6 h-6 bg-gray-500 text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white"></div>
+                    </div>
+                    <div class="md:w-5/12 order-1 px-4 mb-2 md:mb-0">
+                        <h4 class="font-medium text-lg text-primary-dark">Project Manager, MedX</h4>
+                        <p class="text-sm text-subtle">Oversaw medical/tech initiatives and team coordination.</p>
+                    </div>
+                </div>
+                
+                <!-- Item 3: 2023 (Left) -->
+                <div class="relative z-10 mb-8 md:flex md:justify-between items-center w-full">
+                    <div class="md:w-5/12 order-1 md:text-right px-4 mb-2 md:mb-0">
+                        <h4 class="font-medium text-lg text-primary-dark">TEKNOFEST Competitor</h4>
+                        <p class="text-sm text-subtle">Medicine & Engineering Category (AI/BiRADs)</p>
+                    </div>
+                    <div class="flex items-center order-1 md:w-2/12 justify-start md:justify-center px-4 md:px-0">
+                        <div class="w-6 h-6 bg-black text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white"></div>
+                    </div>
+                    <div class="md:w-5/12 order-1 px-4"></div>
+                </div>
+
+                <!-- Item 4: 2024 (Right) -->
+                <div class="relative z-10 mb-8 md:flex md:justify-between items-center w-full">
+                    <div class="md:w-5/12 order-1 px-4"></div>
+                    <div class="flex items-center order-1 md:w-2/12 justify-start md:justify-center px-4 md:px-0">
+                        <div class="w-6 h-6 bg-gray-500 text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white"></div>
+                    </div>
+                    <div class="md:w-5/12 order-1 px-4 mb-2 md:mb-0">
+                        <h4 class="font-medium text-lg text-primary-dark">Bulbul Kids Academy Role</h4>
+                        <p class="text-sm text-subtle">Curriculum Design & Program Management (Active)</p>
+                    </div>
+                </div>
+
+                <!-- Item 5: 2025 (Left) -->
+                <div class="relative z-10 mb-8 md:flex md:justify-between items-center w-full">
+                    <div class="md:w-5/12 order-1 md:text-right px-4 mb-2 md:mb-0">
+                        <h4 class="font-medium text-lg text-primary-dark">Research Publication</h4>
+                        <p class="text-sm text-subtle">PubMed ID: 40057758 (TB Study)</p>
+                    </div>
+                    <div class="flex items-center order-1 md:w-2/12 justify-start md:justify-center px-4 md:px-0">
+                        <div class="w-6 h-6 bg-black text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white"></div>
+                    </div>
+                    <div class="md:w-5/12 order-1 px-4"></div>
+                </div>
+
+                <!-- Item 6: Future (Right) -->
+                <div class="relative z-10 md:flex md:justify-between items-center w-full">
+                    <div class="md:w-5/12 order-1 px-4"></div>
+                    <div class="flex items-center order-1 md:w-2/12 justify-start md:justify-center px-4 md:px-0">
+                        <div class="w-6 h-6 bg-gray-700 text-white rounded-full flex items-center justify-center font-bold text-xs border-2 border-white"></div>
+                    </div>
+                    <div class="md:w-5/12 order-1 px-4 mb-2 md:mb-0">
+                        <h4 class="font-medium text-lg text-primary-dark">USMLE Step 1 & Residency Match</h4>
+                        <p class="text-sm text-subtle">Targeting 2027 Residency Cycle</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: RESEARCH DEEP DIVE & GEMINI RESEARCH FEATURE -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <!-- Left: Context (Subtly different background) -->
+            <div class="md:col-span-1 info-card p-6 bg-gray-50 border-r-4 border-primary-dark">
+                <h3 class="text-xl font-normal mb-4 text-primary-dark">Research Spotlight</h3>
+                <h4 class="text-lg font-medium mb-2">Tuberculosis Delay Study</h4>
+                <p class="text-sm text-subtle mb-4">
+                    Investigating factors associated with patient and healthcare system delays among migrant and local TB patients in Istanbul.
+                </p>
+                <div class="mb-4">
+                    <strong class="block text-xs uppercase tracking-wider text-subtle">Role</strong>
+                    <span class="text-sm text-primary-dark">Data Analyst Support & Trilingual Interviewer</span>
+                </div>
+                <div>
+                    <strong class="block text-xs uppercase tracking-wider text-subtle">Methodology</strong>
+                    <span class="text-sm text-primary-dark">Cross-Sectional, Structured Interviews</span>
+                </div>
+
+                <!-- Gemini Research Idea Feature -->
+                <div class="mt-6 border-t border-subtle pt-6">
+                    <button id="generateIdeasBtn" class="llm-button text-xs w-full" onclick="generateResearchIdeas()">
+                        ✨ Brainstorm New Ideas
+                    </button>
+                    <!-- Research Idea Result Area -->
+                    <div id="ideasResult" class="text-left mt-4 p-4 border border-gray-200 bg-white hidden">
+                        <p class="text-xs uppercase font-medium text-subtle mb-2">Generated Research Ideas:</p>
+                        <ul id="ideasList" class="text-sm text-primary-dark space-y-2"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Visualization of Contributions -->
+            <div class="md:col-span-2 info-card p-6">
+                <div class="mb-4 border-b border-subtle pb-2">
+                    <h3 class="text-xl font-normal text-primary-dark">Study Contributions</h3>
+                    <p class="text-sm text-subtle">
+                        Breakdown of key functional areas contributed to the research project.
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="researchChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: AI PROJECT PROCESS (HTML Flowchart - REDESIGNED) -->
+        <div class="info-card p-8 mb-12 bg-white">
+            <h3 class="text-2xl font-normal text-primary-dark mb-2 text-center border-b border-subtle pb-2 inline-block">AI Project Development Flow</h3>
+            <p class="text-center text-subtle mb-8">Demonstrating Multidisciplinary Project Execution</p>
+
+            <div class="relative max-w-4xl mx-auto">
+                <!-- Vertical Connector Line -->
+                <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-gray-200 transform -translate-x-1/2 hidden md:block"></div>
+
+                <div class="flex flex-col md:gap-10 gap-6">
+
+                    <!-- Step 1: Clinical Need (MD) -->
+                    <div class="flex flex-col md:flex-row items-center w-full">
+                        <div class="md:w-1/2 md:pr-10 md:text-right text-center">
+                            <h4 class="font-bold text-primary-dark text-lg">1. Clinical Need Assessment</h4>
+                            <p class="text-sm text-subtle">Identify unmet clinical needs and define the target medical problem. (MD Focus)</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center flex-shrink-0 z-10 my-2 md:my-0">
+                            💡
+                        </div>
+                        <div class="hidden md:block md:w-1/2"></div>
+                    </div>
+                    
+                    <!-- Step 2: Data Translation (Bridge) -->
+                    <div class="flex flex-col md:flex-row items-center w-full">
+                        <div class="hidden md:block md:w-1/2"></div>
+                        <div class="w-10 h-10 rounded-full bg-gray-600 text-white flex items-center justify-center flex-shrink-0 z-10 my-2 md:my-0">
+                            🔗
+                        </div>
+                        <div class="md:w-1/2 md:pl-10 md:text-left text-center">
+                            <h4 class="font-bold text-primary-dark text-lg">2. Data Structuring & Translation</h4>
+                            <p class="text-sm text-subtle">Translate complex medical criteria into measurable engineering parameters suitable for AI modeling. (Bridge Phase)</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Model Build (AI) -->
+                    <div class="flex flex-col md:flex-row items-center w-full">
+                        <div class="md:w-1/2 md:pr-10 md:text-right text-center">
+                            <h4 class="font-bold text-primary-dark text-lg">3. AI Model Implementation</h4>
+                            <p class="text-sm text-subtle">Execute the technical build, model training, and integration of the AI solution. (Tech Focus)</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center flex-shrink-0 z-10 my-2 md:my-0">
+                            🤖
+                        </div>
+                        <div class="hidden md:block md:w-1/2"></div>
+                    </div>
+
+                    <!-- Step 4: Validation (MD/AI) -->
+                    <div class="flex flex-col md:flex-row items-center w-full">
+                        <div class="hidden md:block md:w-1/2"></div>
+                        <div class="w-10 h-10 rounded-full bg-gray-600 text-white flex items-center justify-center flex-shrink-0 z-10 my-2 md:my-0">
+                            ✅
+                        </div>
+                        <div class="md:w-1/2 md:pl-10 md:text-left text-center">
+                            <h4 class="font-bold text-primary-dark text-lg">4. Clinical Validation & Iteration</h4>
+                            <p class="text-sm text-subtle">Testing, performance measurement, and clinical feasibility assessment (e.g., TEKNOFEST competition). (Feedback Loop)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Central Callout (Replaced the Project Bridge text) -->
+                <div class="mt-12 p-4 bg-gray-100 border border-subtle text-sm text-primary-dark text-center">
+                    <strong>Interdisciplinary Core:</strong> This flow is founded on utilizing clinical knowledge to drive and structure effective technological solutions.
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CONTACT FOOTER -->
+        <footer class="text-center pt-8 border-t border-subtle">
+            <h3 class="text-2xl font-normal text-primary-dark mb-4">Contact</h3>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6">
+                <a href="mailto:moumen.shammout2001@gmail.com" class="flex items-center gap-2 text-subtle hover:text-primary-dark transition">
+                    <span class="font-bold">✉️</span> moumen.shammout2001@gmail.com
+                </a>
+                <a href="https://www.linkedin.com/in/moamen-shammoot/" target="_blank" class="flex items-center gap-2 text-subtle hover:text-primary-dark transition">
+                    <span class="font-bold">🔗</span> LinkedIn
+                </a>
+                 <a href="https://www.instagram.com/moumen_shammout/" target="_blank" class="flex items-center gap-2 text-subtle hover:text-primary-dark transition">
+                    <span class="font-bold">📸</span> Instagram
+                </a>
+            </div>
+            <p class="mt-8 text-xs text-gray-400">© 2025 Moamen Shammoot. Minimalist Portfolio.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- GEMINI API CONFIGURATION AND UTILS ---
+        const apiKey = ""; 
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const PROFESSIONAL_PROFILE = "Highly driven final-year medical student at Istanbul University, bridging the gap between clinical medicine, research, and technical project leadership. My experience ranges from published epidemiological studies and competitive Medical AI projects to designing high-quality educational structures, demonstrating versatility in complex, multidisciplinary environments.";
+        const RESEARCH_CONTEXT = "Current skills include: Medical research, Data Analysis, Project Management, AI/Tech competence, and Trilingual Communication (Arabic, English, Turkish).";
+
+        const loadingModal = document.getElementById('loadingModal');
+        const loadingMessage = document.getElementById('loadingMessage');
+
+        function showLoading(message) {
+            loadingMessage.textContent = message;
+            loadingModal.style.display = 'flex';
+            const summaryBtn = document.getElementById('generateSummaryBtn');
+            if (summaryBtn) summaryBtn.disabled = true;
+            const ideasBtn = document.getElementById('generateIdeasBtn');
+            if (ideasBtn) ideasBtn.disabled = true;
+        }
+
+        function hideLoading() {
+            loadingModal.style.display = 'none';
+            const summaryBtn = document.getElementById('generateSummaryBtn');
+            if (summaryBtn) summaryBtn.disabled = false;
+            const ideasBtn = document.getElementById('generateIdeasBtn');
+            if (ideasBtn) ideasBtn.disabled = false;
+        }
+
+        async function exponentialBackoffFetch(url, options, maxRetries = 5, delay = 1000) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status !== 429 && response.ok) {
+                        return response;
+                    } else if (response.status === 429) {
+                        if (i < maxRetries - 1) {
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 2; // Exponential increase
+                        } else {
+                            throw new Error("API rate limit exceeded after multiple retries.");
+                        }
+                    } else {
+                        throw new Error(`API returned status ${response.status}: ${response.statusText}`);
+                    }
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // --- FEATURE 1: SUMMARY GENERATOR ---
+        async function generateSummary() {
+            const targetRole = document.getElementById('summaryPrompt').value.trim();
+            const summaryResultDiv = document.getElementById('summaryResult');
+            const summaryTargetSpan = document.getElementById('summaryTarget');
+            const summaryTextP = document.getElementById('summaryText');
+
+            if (!targetRole) {
+                alert("Please enter a target role (e.g., Residency Director).");
+                return;
+            }
+
+            summaryResultDiv.classList.add('hidden');
+            showLoading(`Generating summary for "${targetRole}"...`);
+
+            const systemPrompt = `You are a professional editor. Rewrite the following user profile into a concise, single-paragraph summary (max 70 words) that highlights skills and experiences most relevant to the specified target audience: "${targetRole}". Maintain a formal, professional, and confident tone.`;
+            const userQuery = `Original Profile: ${PROFESSIONAL_PROFILE}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const response = await exponentialBackoffFetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Generation failed. Please try a different prompt.";
+                
+                summaryTargetSpan.textContent = targetRole;
+                summaryTextP.textContent = text;
+                summaryResultDiv.classList.remove('hidden');
+
+            } catch (error) {
+                summaryTextP.textContent = `Error: Could not generate summary. ${error.message}`;
+                summaryResultDiv.classList.remove('hidden');
+                console.error("Gemini API Error:", error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // --- FEATURE 2: RESEARCH IDEA GENERATOR (Structured JSON) ---
+        async function generateResearchIdeas() {
+            const ideasResultDiv = document.getElementById('ideasResult');
+            const ideasListUl = document.getElementById('ideasList');
+            ideasResultDiv.classList.add('hidden');
+            ideasListUl.innerHTML = '';
+            showLoading("Brainstorming 3 interdisciplinary research ideas...");
+
+            const systemPrompt = `You are an expert research methodologist. Based on the user's skills, generate exactly 3 highly relevant, novel, and interdisciplinary research project ideas. Each idea must combine medical knowledge with technical/project management aspects. Return the output as a JSON array.`;
+            const userQuery = `Generate 3 research ideas. Context: ${RESEARCH_CONTEXT}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                "title": { "type": "STRING", "description": "A concise title for the research idea." },
+                                "description": { "type": "STRING", "description": "A one-sentence description of the project and its interdisciplinary focus." }
+                            },
+                            "propertyOrdering": ["title", "description"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await exponentialBackoffFetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const jsonString = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (jsonString) {
+                    const ideas = JSON.parse(jsonString);
+                    ideas.forEach((idea, index) => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-start';
+                        li.innerHTML = `<span class="text-primary-dark mr-2 mt-1 font-bold">${index + 1}.</span> <p class="flex-1"><strong>${idea.title}:</strong> ${idea.description}</p>`;
+                        ideasListUl.appendChild(li);
+                    });
+                    ideasResultDiv.classList.remove('hidden');
+                } else {
+                    const li = document.createElement('li');
+                    li.textContent = "Could not parse structured response. Please try again.";
+                    ideasListUl.appendChild(li);
+                    ideasResultDiv.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                const li = document.createElement('li');
+                li.textContent = `Error: Could not brainstorm ideas. ${error.message}`;
+                ideasListUl.appendChild(li);
+                ideasResultDiv.classList.remove('hidden');
+                console.error("Gemini API Error:", error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+
+        // --- UTILITY FUNCTIONS ---
+        
+        // 16-Char Splitter Function
+        const splitString = (str) => {
+            if (str.length <= 16) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= 16) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        };
+
+        // Common Tooltip Configuration
+        const commonTooltip = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        // --- CHART INITIALIZATION (Grayscale/High Contrast) ---
+        
+        const PRIMARY_COLOR = '#000000'; // Black
+        const SECONDARY_COLOR = '#374151'; // Gray 700
+        const TERTIARY_COLOR = '#6B7280'; // Gray 500
+        const QUATERNARY_COLOR = '#D1D5DB'; // Gray 300
+
+        // 1. Language Proficiency Bar Chart
+        const ctxLang = document.getElementById('languageChart').getContext('2d');
+        const langLabels = ["Arabic (Native)", "English (Advanced)", "Turkish (Advanced)", "Spanish (Beginner)", "French (Beginner)"];
+        new Chart(ctxLang, {
+            type: 'bar',
+            data: {
+                labels: langLabels.map(splitString),
+                datasets: [{
+                    label: 'Proficiency Level (1-5)',
+                    data: [5, 4.5, 4.5, 1, 1],
+                    backgroundColor: [
+                        PRIMARY_COLOR,
+                        SECONDARY_COLOR,
+                        SECONDARY_COLOR,
+                        TERTIARY_COLOR,
+                        TERTIARY_COLOR
+                    ],
+                    borderRadius: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: commonTooltip
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 5,
+                        ticks: { stepSize: 1, color: PRIMARY_COLOR, font: { weight: 'light' } },
+                        grid: { color: QUATERNARY_COLOR }
+                    },
+                    y: {
+                        ticks: { color: PRIMARY_COLOR, font: { weight: 'light' } },
+                        grid: { color: QUATERNARY_COLOR }
+                    }
+                }
+            }
+        });
+
+        // 2. Skills Radar Chart
+        const ctxSkills = document.getElementById('skillsRadar').getContext('2d');
+        const skillLabels = ["Clinical Skills", "Research Methods", "Data Analysis", "Project Management", "Intercultural Comm"];
+        new Chart(ctxSkills, {
+            type: 'radar',
+            data: {
+                labels: skillLabels.map(splitString),
+                datasets: [{
+                    label: 'Skill Density',
+                    data: [90, 80, 75, 85, 95],
+                    fill: true,
+                    backgroundColor: 'rgba(0, 0, 0, 0.05)', // Very light fill
+                    borderColor: PRIMARY_COLOR,
+                    pointBackgroundColor: SECONDARY_COLOR,
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: PRIMARY_COLOR
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: commonTooltip
+                },
+                scales: {
+                    r: {
+                        angleLines: { color: QUATERNARY_COLOR },
+                        grid: { color: QUATERNARY_COLOR },
+                        pointLabels: {
+                            font: { size: 11, family: "'Roboto', sans-serif" },
+                            color: PRIMARY_COLOR
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { backdropColor: 'white', color: TERTIARY_COLOR }
+                    }
+                }
+            }
+        });
+
+        // 3. Research Contributions (Polar Area)
+        const ctxRes = document.getElementById('researchChart').getContext('2d');
+        const resLabels = ["Patient Interviews", "Data Analysis", "Ethical Compliance", "Cross-Cultural Translation"];
+        new Chart(ctxRes, {
+            type: 'polarArea',
+            data: {
+                labels: resLabels.map(splitString),
+                datasets: [{
+                    label: 'Contribution Impact',
+                    data: [40, 25, 15, 20],
+                    backgroundColor: [
+                        PRIMARY_COLOR, 
+                        SECONDARY_COLOR, 
+                        TERTIARY_COLOR, 
+                        QUATERNARY_COLOR
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { color: PRIMARY_COLOR } },
+                    tooltip: commonTooltip
+                },
+                scales: {
+                    r: {
+                        ticks: { display: false },
+                        grid: { color: QUATERNARY_COLOR }
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
